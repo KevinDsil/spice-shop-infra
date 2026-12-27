@@ -16,7 +16,7 @@ jobs:
           terraform_version: 1.17.3
       - run: terraform fmt -check -recursive
       - run: |
-          for dir in bootstrap platform; do
+          for dir in bootstrap platform pipeline; do
             terraform -chdir=$dir init -backend=false
             terraform -chdir=$dir validate
           done
