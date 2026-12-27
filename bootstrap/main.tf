@@ -1,4 +1,3 @@
-# bootstrap: creates the S3 bucket that holds Terraform state.
 terraform {
   required_version = ">= 1.15"
   required_providers {
@@ -19,7 +18,6 @@ provider "aws" {
 data "aws_caller_identity" "current" {}
 
 resource "aws_s3_bucket" "state" {
-  # bucket names are global, so add the account ID
   bucket = "spice-shop-tfstate-${data.aws_caller_identity.current.account_id}"
 
   lifecycle {
