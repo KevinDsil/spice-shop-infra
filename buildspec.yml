@@ -1,0 +1,23 @@
+version: 0.2
+env:
+  variables:
+    TF_VERSION: "1.17.3"
+phases:
+  install:
+    commands:
+      - cd /tmp
+      - curl -sSfLO "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip"
+      - curl -sSfLO "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_SHA256SUMS"
+      - grep linux_amd64.zip "terraform_${TF_VERSION}_SHA256SUMS" | sha256sum -c -
+      - unzip -oq "terraform_${TF_VERSION}_linux_amd64.zip" terraform -d /usr/local/bin
+  build:
+    commands:
+      - cd "$CODEBUILD_SRC_DIR/platform"
+      - terraform init -input=false -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="key=dev/terraform.tfstate"
+      - |
+        case "$TF_ACTION" in
+          plan)    terraform plan -input=false -var-file=dev.tfvars ;;
+          apply)   terraform apply -input=false -auto-approve -var-file=dev.tfvars ;;
+          destroy) terraform destroy -input=false -auto-approve -var-file=dev.tfvars ;;
+          *)       echo "Unknown TF_ACTION" && exit 1 ;;
+        esac
