@@ -3,6 +3,8 @@ variable "subnet_ids" { type = list(string) }
 variable "admin_cidr" { type = string }
 
 resource "aws_cloudwatch_log_group" "cluster" {
+  #checkov:skip=CKV_AWS_158:AWS default encryption is enough for a demo
+  #checkov:skip=CKV_AWS_338:Short retention keeps demo costs low
   name              = "/aws/eks/${var.name}/cluster"
   retention_in_days = 7
 }
@@ -25,6 +27,9 @@ resource "aws_iam_role_policy_attachment" "cluster" {
 }
 
 resource "aws_eks_cluster" "this" {
+  #checkov:skip=CKV_AWS_39:Public endpoint is limited to one admin IP
+  #checkov:skip=CKV_AWS_58:EKS encrypts API data by default on this version
+  #checkov:skip=CKV_AWS_339:Version is in EKS standard support
   name     = var.name
   version  = "1.36"
   role_arn = aws_iam_role.cluster.arn
@@ -46,7 +51,7 @@ resource "aws_eks_cluster" "this" {
     support_type = "STANDARD"
   }
 
-  enabled_cluster_log_types = ["api", "audit", "authenticator"]
+  enabled_cluster_log_types = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
 
   depends_on = [
     aws_iam_role_policy_attachment.cluster,
