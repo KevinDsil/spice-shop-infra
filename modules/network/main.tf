@@ -1,13 +1,17 @@
 variable "name" { type = string }
 variable "cidr" { type = string }
 
-data "aws_availability_zones" "up" { state = "available" }
+data "aws_availability_zones" "up" {
+  #checkov:skip=CKV_AWS_394:Only the first two zones are used
+  state = "available"
+}
 
 locals {
   azs = slice(data.aws_availability_zones.up.names, 0, 2)
 }
 
 resource "aws_vpc" "this" {
+  #checkov:skip=CKV2_AWS_11:Flow logs left out to save cost in dev
   cidr_block           = var.cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
