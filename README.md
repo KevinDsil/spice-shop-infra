@@ -10,24 +10,8 @@ Modular Terraform infrastructure for provisioning a VPC, Amazon EKS cluster, pri
 - `pipeline/` — IAM OIDC roles and trust policies for GitHub Actions plan/apply workflows.
 - `.github/workflows/` — Formatting, validation, Checkov scans, and approval-gated `deploy.yml`.
 
-```mermaid
-flowchart TB
-  Dev["PR / Push"] --> GHA["GitHub Actions<br/>(Checkov + Plan)"]
-  GHA -->|"OIDC + Manual Approval"| AWSAccount["AWS Account<br/>(ap-southeast-2)"]
+<img width="2204" height="1284" alt="Project-2 drawio" src="https://github.com/user-attachments/assets/ab46bc3a-0035-46a1-a0dc-47152ce345c8" />
 
-  subgraph AWSBox["AWS Environment"]
-    S3[("S3 State Bucket<br/>Versioning + Lockfile")]
-    subgraph VPC["VPC (Multi-AZ)"]
-      Pub["Public Subnets<br/>+ NAT"]
-      Priv["Private Subnets"]
-      EKS["Amazon EKS Cluster<br/>(IAM / Pod Identity)"]
-      RDS[("Private RDS<br/>PostgreSQL")]
-      Priv --> EKS
-      EKS -->|"SG Scoped"| RDS
-    end
-  end
-  AWSAccount --> AWSBox
-```
 
 ## Key Engineering Highlights
 
