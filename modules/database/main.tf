@@ -39,21 +39,13 @@ resource "aws_db_parameter_group" "this" {
     value = "1000"
   }
 }
-
-# managed here so that destroy removes the logs too
 resource "aws_cloudwatch_log_group" "db" {
-  #checkov:skip=CKV_AWS_158:AWS default encryption is enough for a demo
-  #checkov:skip=CKV_AWS_338:Short retention keeps demo costs low
   for_each          = toset(["postgresql", "upgrade"])
   name              = "/aws/rds/instance/${var.name}/${each.value}"
   retention_in_days = 7
 }
 
 resource "aws_db_instance" "this" {
-  #checkov:skip=CKV_AWS_293:Dev database must be destroyable
-  #checkov:skip=CKV_AWS_157:Single AZ saves cost in dev
-  #checkov:skip=CKV_AWS_353:Not needed for a short-lived demo
-  #checkov:skip=CKV_AWS_118:Not needed for a short-lived demo
   identifier        = var.name
   engine            = "postgres"
   engine_version    = "17"
@@ -77,7 +69,6 @@ resource "aws_db_instance" "this" {
   enabled_cloudwatch_logs_exports     = ["postgresql", "upgrade"]
   depends_on                          = [aws_cloudwatch_log_group.db]
 
-  # demo settings so destroy is clean; not for real data
   backup_retention_period = 1
   skip_final_snapshot     = true
 }

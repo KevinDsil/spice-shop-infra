@@ -19,12 +19,6 @@ provider "aws" {
 data "aws_caller_identity" "current" {}
 
 resource "aws_s3_bucket" "state" {
-  #checkov:skip=CKV_AWS_18:Access logs need a second bucket
-  #checkov:skip=CKV2_AWS_62:Nothing consumes bucket events
-  #checkov:skip=CKV2_AWS_61:State versions are few and small
-  #checkov:skip=CKV_AWS_144:Single Region is enough for a learning project
-  #checkov:skip=CKV_AWS_145:SSE-S3 encryption is enabled
-  # bucket names are global, so add the account ID
   bucket = "spice-shop-tfstate-${data.aws_caller_identity.current.account_id}"
 
   lifecycle {

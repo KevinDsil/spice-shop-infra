@@ -13,7 +13,6 @@ locals {
   })
 }
 
-# AWS Load Balancer Controller
 resource "aws_iam_role" "lbc" {
   name               = "${var.name}-lbc"
   assume_role_policy = local.pod_trust
@@ -35,8 +34,6 @@ resource "aws_eks_pod_identity_association" "lbc" {
   service_account = "aws-load-balancer-controller"
   role_arn        = aws_iam_role.lbc.arn
 }
-
-# External Secrets Operator: may read the database secret only
 resource "aws_iam_role" "eso" {
   name               = "${var.name}-external-secrets"
   assume_role_policy = local.pod_trust

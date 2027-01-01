@@ -2,7 +2,6 @@ variable "name" { type = string }
 variable "cidr" { type = string }
 
 data "aws_availability_zones" "up" {
-  #checkov:skip=CKV_AWS_394:Only the first two zones are used
   state = "available"
 }
 
@@ -11,14 +10,12 @@ locals {
 }
 
 resource "aws_vpc" "this" {
-  #checkov:skip=CKV2_AWS_11:Flow logs left out to save cost in dev
   cidr_block           = var.cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
   tags                 = { Name = var.name }
 }
 
-# No rules: nothing should use the default security group
 resource "aws_default_security_group" "this" {
   vpc_id = aws_vpc.this.id
 }
@@ -50,7 +47,6 @@ resource "aws_subnet" "private" {
   }
 }
 
-# One NAT gateway keeps dev cheap (PAID by the hour)
 resource "aws_eip" "nat" {
   domain = "vpc"
 }

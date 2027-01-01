@@ -8,8 +8,6 @@ module "eks" {
   name       = "spice-shop-${var.environment}"
   subnet_ids = module.network.private_subnet_ids
   admin_cidr = var.admin_cidr
-
-  # NAT and routes must exist before nodes, and outlive them
   depends_on = [module.network]
 }
 

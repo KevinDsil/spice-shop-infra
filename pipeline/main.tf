@@ -27,17 +27,14 @@ variable "github_repo_id" { type = string }
 data "aws_caller_identity" "current" {}
 
 locals {
-  # repos created after 15 July 2026 put numeric IDs in the token subject
   repo   = "repo:KevinDsil@${var.github_owner_id}/spice-shop-infra@${var.github_repo_id}"
   bucket = "spice-shop-tfstate-${data.aws_caller_identity.current.account_id}"
   roles = {
-    # any PR in this repo may read; only the protected environment may change
     plan  = { subject = "${local.repo}:pull_request", policy = "arn:aws:iam::aws:policy/ReadOnlyAccess" }
     apply = { subject = "${local.repo}:environment:aws", policy = "arn:aws:iam::aws:policy/AdministratorAccess" }
   }
 }
 
-# created by hand to test that it was allowed; now managed here
 import {
   to = aws_iam_openid_connect_provider.github
   id = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com"
@@ -68,13 +65,11 @@ resource "aws_iam_role" "github" {
 }
 
 resource "aws_iam_role_policy_attachment" "github" {
-  #checkov:skip=CKV_AWS_274:Apply creates IAM roles; it needs approval to run
   for_each   = local.roles
   role       = aws_iam_role.github[each.key].name
   policy_arn = each.value.policy
 }
 
-# both need to create and remove the state lock file
 resource "aws_iam_role_policy" "lock" {
   for_each = local.roles
   name     = "state-lock"

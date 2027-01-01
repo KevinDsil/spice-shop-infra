@@ -6,7 +6,6 @@ terraform {
       version = "~> 6.23"
     }
   }
-  # bucket comes from backend.hcl, key from the init command
   backend "s3" {
     region       = "ap-southeast-2"
     encrypt      = true
