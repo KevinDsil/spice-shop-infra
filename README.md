@@ -43,6 +43,7 @@ flowchart TB
 
 ## Screenshots
 
-<img width="1568" height="696" alt="image" src="https://github.com/user-attachments/assets/9f4f89e5-a88c-43e4-bbcd-9245d4d47e53" />
+<img width="1524" height="495" alt="image" src="https://github.com/user-attachments/assets/fa8f24a3-8433-496d-a197-3c3c07a9829d" />
+
 
 <img width="1113" height="460" alt="image" src="https://github.com/user-attachments/assets/4e3344f5-7316-4994-912f-44ffd3b5c53c" />
